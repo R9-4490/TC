@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الموجة</title>
+<style>
+body{
+margin:0;
+font-family:Arial;
+background:#020617;
+color:white;
+display:flex;
+flex-direction:column;
+height:100vh;
+}
+.header{
+background: rgba(48,0,48,0.5);
+backdrop-filter: blur(10px);
+padding:15px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+box-shadow:0 0 10px rgba(148,0,211,0.5);
+}
+.waveTitle{
+font-size:18px;
+background: linear-gradient(135deg,#9400d3,#000);
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+text-shadow:0 0 8px rgba(148,0,211,0.7);
+}
+.messages{
+flex:1;
+padding:20px;
+overflow-y:auto;
+}
+.message{
+background: rgba(48,0,48,0.4);
+padding:12px;
+border-radius:10px;
+margin-bottom:10px;
+box-shadow:0 0 10px rgba(148,0,211,0.1);
+}
+.username{font-size:12px;color:#00eaff;margin-bottom:5px;}
+.reply{font-size:11px;color:#6366f1;cursor:pointer;margin-top:5px;}
+.delete{font-size:11px;color:#ff4d4d;cursor:pointer;margin-left:10px;}
+.chatBox{display:flex;padding:15px;background: rgba(48,0,48,0.5);backdrop-filter: blur(10px);}
+.chatBox input{flex:1;padding:12px;border:none;border-radius:8px;background:#020617;color:white;outline:none;}
+.chatBox button{margin-left:10px;padding:12px 20px;border:none;border-radius:8px;background:#9400d3;color:white;font-weight:bold;cursor:pointer;}
+.chatBox button:hover{background:#aa00ff;}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="waveTitle" id="waveTitle">R9_4490</div>
+  <div onclick="leaveWave()" style="cursor:pointer;color:#00eaff;">رجوع</div>
+</div>
+
+<div class="messages" id="messages"></div>
+
+<div class="chatBox">
+<input id="messageInput" placeholder="اكتب رسالة...">
+<button onclick="sendMessage()">إرسال</button>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js";
+import { getFirestore, collection, addDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBgYsLZ3LhNfjhqTqYI6FEFIPWB1SeRwrs",
+  authDomain: "r9-radio.firebaseapp.com",
+  projectId: "r9-radio",
+  storageBucket: "r9-radio.firebasestorage.app",
+  messagingSenderId: "577644085220",
+  appId: "1:577644085220:web:c2c2d098aca11bee8ed1f1"
+};
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+let username = localStorage.getItem("currentUser");
+let waveNumber = localStorage.getItem("currentWave");
+
+document.getElementById("waveTitle").innerText = "📡 موجة " + waveNumber;
+
+async function sendMessage(){
+  let text = document.getElementById("messageInput").value;
+  if(!text) return;
+  await addDoc(collection(db,"waves",waveNumber,"messages"),{
+    user:username,
+    text:text,
+    time:Date.now()
+  });
+  document.getElementById("messageInput").value="";
+}
+
+function loadMessages(){
+  const q = query(collection(db,"waves",waveNumber,"messages"), orderBy("time"));
+  onSnapshot(q,(snapshot)=>{
+    let container = document.getElementById("messages");
+    container.innerHTML="";
+    snapshot.forEach(doc=>{
+      let m = doc.data();
+      let div = document.createElement("div");
+      div.className="message";
+      div.innerHTML=`
+        <div class="username">${m.user}</div>
+        <div>${m.text}</div>
+      `;
+      container.appendChild(div);
+    });
+    container.scrollTop=container.scrollHeight;
+  });
+}
+
+function leaveWave(){ window.location="home.html"; }
+
+loadMessages();
+</script>
+
+</body>
+</html>

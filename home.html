@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Radio Waves - الصفحة الرئيسية</title>
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#020617;
+  color:white;
+}
+.header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:20px;
+  background: rgba(48,0,48,0.5);
+  backdrop-filter: blur(10px);
+  box-shadow:0 0 10px rgba(148,0,211,0.5);
+}
+.header .logo{
+  font-size:24px;
+  font-weight:bold;
+  background: linear-gradient(135deg,#9400d3,#000);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 8px rgba(148,0,211,0.7);
+}
+.logout{
+  cursor:pointer;
+  background:#9400d3;
+  color:white;
+  padding:8px 15px;
+  border-radius:6px;
+}
+.logout:hover{background:#aa00ff;}
+
+.container{
+  padding:30px;
+  max-width:900px;
+  margin:auto;
+}
+
+.card{
+  background: rgba(48,0,48,0.4);
+  padding:20px;
+  border-radius:12px;
+  margin-bottom:20px;
+  box-shadow:0 0 15px rgba(148,0,211,0.15);
+}
+
+input{
+  width:100%;
+  padding:12px;
+  margin-top:10px;
+  border:none;
+  border-radius:8px;
+  background:#020617;
+  color:white;
+  outline:none;
+}
+button{
+  margin-top:10px;
+  padding:12px;
+  border:none;
+  border-radius:8px;
+  background:#9400d3;
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+}
+button:hover{background:#aa00ff;}
+
+.wave{
+  display:flex;
+  justify-content:space-between;
+  padding:10px;
+  border-bottom:1px solid #1e293b;
+}
+.wave span{
+  color:#00eaff;
+  cursor:pointer;
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">R9_4490</div>
+  <div class="logout" onclick="logout()">تسجيل الخروج</div>
+</div>
+
+<div class="container">
+
+<div class="card">
+<h3>إنشاء موجة جديدة</h3>
+<input id="newWaveNumber" placeholder="رقم الموجة">
+<input id="wavePassword" placeholder="كلمة المرور (اختياري)">
+<button onclick="createWave()">إنشاء الموجة</button>
+</div>
+
+<div class="card">
+<h3>البحث عن موجة</h3>
+<input id="searchWave" placeholder="اكتب رقم الموجة">
+<button onclick="joinWave()">دخول</button>
+</div>
+
+<div class="card">
+<h3>موجة عشوائية</h3>
+<button onclick="randomWave()">الدخول لموجة عشوائية</button>
+</div>
+
+<div class="card">
+<h3>🔥 الموجات النشطة</h3>
+<div id="activeWaves"></div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js";
+import { getFirestore, collection, addDoc, getDocs } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBgYsLZ3LhNfjhqTqYI6FEFIPWB1SeRwrs",
+  authDomain: "r9-radio.firebaseapp.com",
+  projectId: "r9-radio",
+  storageBucket: "r9-radio.firebasestorage.app",
+  messagingSenderId: "577644085220",
+  appId: "1:577644085220:web:c2c2d098aca11bee8ed1f1"
+};
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+let currentUser = localStorage.getItem("currentUser");
+
+async function createWave(){
+  let number = document.getElementById("newWaveNumber").value;
+  let password = document.getElementById("wavePassword").value;
+  if(!number){ alert("ادخل رقم الموجة"); return; }
+  await addDoc(collection(db,"waves"),{number,password,createdBy:currentUser});
+  enterWave(number);
+}
+
+function enterWave(number){
+  localStorage.setItem("currentWave",number);
+  window.location="wave.html";
+}
+
+async function joinWave(){
+  let number = document.getElementById("searchWave").value;
+  if(!number){ alert("اكتب رقم الموجة"); return; }
+  enterWave(number);
+}
+
+async function randomWave(){
+  const snapshot = await getDocs(collection(db,"waves"));
+  if(snapshot.empty){ alert("لا توجد موجات"); return; }
+  const wavesArr = snapshot.docs.map(d=>d.data());
+  const random = wavesArr[Math.floor(Math.random()*wavesArr.length)];
+  enterWave(random.number);
+}
+
+function logout(){
+  localStorage.removeItem("currentUser");
+  window.location="index.html";
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Radio Waves - تسجيل الدخول</title>
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#020617;
+  color:white;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+}
+
+.container{
+  background: rgba(48,0,48,0.5);
+  backdrop-filter: blur(10px);
+  padding:40px;
+  border-radius:15px;
+  width:350px;
+  text-align:center;
+  box-shadow:0 0 20px rgba(148,0,211,0.5);
+}
+
+/* شعار R9_4490 */
+.logo{
+  font-size:32px;
+  font-weight:bold;
+  margin-bottom:20px;
+  background: linear-gradient(135deg,#9400d3,#000);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 8px rgba(148,0,211,0.7);
+}
+
+/* الحقول */
+input{
+  width:100%;
+  padding:12px;
+  margin:10px 0;
+  border:none;
+  border-radius:8px;
+  background:#020617;
+  color:white;
+  outline:none;
+}
+
+/* الأزرار */
+button{
+  width:100%;
+  padding:12px;
+  margin-top:10px;
+  border:none;
+  border-radius:8px;
+  background:#9400d3;
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+}
+button:hover{
+  background:#aa00ff;
+}
+
+.switch{
+  margin-top:15px;
+  color:#6366f1;
+  cursor:pointer;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="logo">R9_4490</div>
+
+  <input id="username" placeholder="اسم المستخدم">
+  <input id="password" type="password" placeholder="كلمة المرور">
+
+  <button onclick="login()">تسجيل الدخول</button>
+  <button onclick="register()">إنشاء حساب</button>
+
+  <div class="switch" onclick="guest()">الدخول كزائر</div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js";
+import { getFirestore, collection, addDoc, getDocs, query, where } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js";
+
+// Firebase configuration
+const firebaseConfig = {
+  apiKey: "AIzaSyBgYsLZ3LhNfjhqTqYI6FEFIPWB1SeRwrs",
+  authDomain: "r9-radio.firebaseapp.com",
+  projectId: "r9-radio",
+  storageBucket: "r9-radio.firebasestorage.app",
+  messagingSenderId: "577644085220",
+  appId: "1:577644085220:web:c2c2d098aca11bee8ed1f1"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+// وظائف الحسابات
+async function register(){
+  let username = document.getElementById("username").value;
+  let password = document.getElementById("password").value;
+  if(username=="" || password==""){ alert("املأ الحقول"); return; }
+
+  await addDoc(collection(db,"users"),{username,password});
+  alert("تم إنشاء الحساب");
+}
+
+async function login(){
+  let username = document.getElementById("username").value;
+  let password = document.getElementById("password").value;
+
+  const q = query(collection(db,"users"), where("username","==",username), where("password","==",password));
+  const docs = await getDocs(q);
+
+  if(!docs.empty){
+    localStorage.setItem("currentUser",username);
+    window.location="home.html";
+  } else {
+    alert("الحساب غير صحيح");
+  }
+}
+
+function guest(){
+  localStorage.setItem("currentUser","guest");
+  window.location="home.html";
+}
+</script>
+
+</body>
+</html>
